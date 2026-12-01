@@ -2,463 +2,214 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <title>Piano</title>
-  <style>
-    *, *::before, *::after {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-    html, body {
-      margin: 0; padding: 0;
-      width: 100%; height: 100%;
-      overflow: hidden;
-      background: linear-gradient(150deg, #dce8ff 0%, #ede5ff 60%, #f5deff 100%);
-      color: #2a2d3e;
-      font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
-    }
-    body { display: flex; flex-direction: column; }
-
-    /* ---- Header ---- */
-    .header {
-      padding: 12px 16px 10px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-shrink: 0;
-      background: rgba(255,255,255,0.55);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border-bottom: 1px solid rgba(100,110,200,0.15);
-      flex-wrap: wrap;
-    }
-    .app-title {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      color: #4a5890;
-      flex-shrink: 0;
-    }
-    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
-    button {
-      padding: 11px 20px;
-      border: none;
-      border-radius: 8px;
-      font-size: 18px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.15s, transform 0.1s;
-      touch-action: manipulation;
-      white-space: nowrap;
-    }
-    button:active { transform: scale(0.92); }
-    button:disabled { opacity: 0.28; pointer-events: none; }
-    #btn-record { background: #e74c3c; color: #fff; }
-    #btn-record.recording { background: #c0392b; animation: blink 0.8s infinite; }
-    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.6} }
-    #btn-stop  { background: #8090b0; color: #fff; }
-    #btn-play  { background: #27ae60; color: #fff; }
-    #btn-clear { background: #a0a8c0; color: #fff; }
-    #status {
-      font-size: 17px;
-      font-weight: 500;
-      color: #6a7090;
-      min-width: 80px;
-      margin-left: auto;
-    }
-    #status.rec  { color: #cc3333; }
-    #status.play { color: #1a8a50; }
-
-    /* ---- Keyboard area ---- */
-    .keyboard-area {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      padding: 20px 0 16px;
-      gap: 0;
-      min-height: 0;
-    }
-    .keyboard-scroll {
-      flex: 1;
-      overflow-x: auto;
-      overflow-y: hidden;
-      -webkit-overflow-scrolling: touch;
-      padding-bottom: 6px;
-      min-width: 0;
-    }
-    .keyboard-scroll::-webkit-scrollbar { height: 4px; }
-    .keyboard-scroll::-webkit-scrollbar-track { background: rgba(0,0,80,0.06); border-radius: 2px; }
-    .keyboard-scroll::-webkit-scrollbar-thumb { background: rgba(60,80,180,0.25); border-radius: 2px; }
-
-    .keyboard-frame {
-      display: inline-block;
-      background: #b8c4dc;
-      border-radius: 4px 4px 12px 12px;
-      padding: 8px 10px 14px;
-      box-shadow: 0 8px 30px rgba(60,80,160,0.2), 0 2px 8px rgba(60,80,160,0.15), inset 0 1px 0 rgba(255,255,255,0.6);
-    }
-    .keyboard {
-      position: relative;
-      flex-shrink: 0;
-    }
-
-    /* ---- Keys ---- */
-    .key {
-      position: absolute;
-      top: 0;
-      border-radius: 0 0 5px 5px;
-      cursor: pointer;
-      touch-action: none;
-    }
-    .key.white {
-      background: linear-gradient(180deg, #dedad0 0%, #f8f4eb 20%, #faf7f0 100%);
-      border: 1px solid #aaa;
-      border-top: 2px solid #999;
-      z-index: 1;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding-bottom: 7px;
-      box-shadow: inset 0 -4px 6px rgba(0,0,0,0.08);
-    }
-    .key.white:hover { background: linear-gradient(180deg, #cdd3e8 0%, #e8eeff 20%, #edf1ff 100%); }
-    .key.white.active {
-      background: linear-gradient(180deg, #6aa0f0 0%, #b8d4ff 20%, #cce0ff 100%);
-      border-color: #5090e0;
-      box-shadow: inset 0 3px 6px rgba(0,0,80,0.2);
-    }
-    .key.black {
-      background: linear-gradient(180deg, #555 0%, #111 15%, #090909 100%);
-      border: 1px solid #000;
-      border-top: 3px solid #666;
-      z-index: 2;
-      box-shadow: 2px 4px 8px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.07);
-    }
-    .key.black:hover { background: linear-gradient(180deg, #777 0%, #222 15%, #111 100%); }
-    .key.black.active {
-      background: linear-gradient(180deg, #4a80e0 0%, #1a50b0 15%, #0f3a90 100%);
-      border-top-color: #6aa0ff;
-    }
-    .key-label {
-      font-size: 13px;
-      font-weight: 600;
-      color: #6a6a7a;
-      pointer-events: none;
-      letter-spacing: 0;
-    }
-    .key.white.active .key-label { color: #1a3a9a; }
-    .key.black .key-label {
-      position: absolute;
-      bottom: 10px;
-      left: 50%;
-      transform: translateX(-50%) rotate(-90deg);
-      font-size: 11px;
-      color: #bbb;
-      white-space: nowrap;
-    }
-    .key.black.active .key-label { color: #aad4ff; }
-  </style>
+  <meta name="apple-mobile-web-app-title" content="Piano">
+  <title>Piano — iPad Web ピアノ</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="header">
+      <div class="header-left">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">🎹</span>
+          <span class="app-title">Piano</span>
+        </div>
+        <select id="preset-select" class="pill-select" aria-label="音色を選択">
+          <option value="grand">グランドピアノ</option>
+          <option value="epiano">エレピ</option>
+          <option value="organ">オルガン</option>
+          <option value="musicbox">オルゴール</option>
+        </select>
+      </div>
 
-<div class="header">
-  <div class="app-title">Piano</div>
-  <div class="controls">
-    <button id="btn-record">&#9679; 録音</button>
-    <button id="btn-stop" disabled>&#9632; 停止</button>
-    <button id="btn-play" disabled>&#9654; 再生</button>
-    <button id="btn-clear" disabled>&#10005; 消去</button>
-  </div>
-  <span id="status"></span>
-</div>
+      <div class="header-center">
+        <div class="transport" role="group" aria-label="録音・再生コントロール">
+          <button id="btn-record" class="btn btn-record" aria-label="録音を開始">
+            <span class="btn-sym" aria-hidden="true">&#9679;</span>
+            <span class="btn-text">録音</span>
+          </button>
+          <button id="btn-stop" class="btn btn-stop" disabled aria-label="停止">
+            <span class="btn-sym" aria-hidden="true">&#9632;</span>
+            <span class="btn-text">停止</span>
+          </button>
+          <button id="btn-play" class="btn btn-play" disabled aria-label="録音を再生">
+            <span class="btn-sym" aria-hidden="true">&#9654;</span>
+            <span class="btn-text">再生</span>
+          </button>
+          <button id="btn-loop" class="btn btn-icon" disabled aria-pressed="false" title="ループ再生" aria-label="ループ再生">
+            &#8635;
+          </button>
+          <button id="btn-speed" class="btn btn-chip" disabled title="再生速度" aria-label="再生速度を変更">
+            1.0x
+          </button>
+          <button id="btn-clear" class="btn btn-clear" disabled title="録音を消去" aria-label="録音を消去">
+            <span class="btn-sym" aria-hidden="true">&#10005;</span>
+            <span class="btn-text">消去</span>
+          </button>
+        </div>
+      </div>
 
-<div class="keyboard-area">
-  <div class="keyboard-scroll" id="keyboard-scroll">
-    <div class="keyboard-frame">
-      <div class="keyboard" id="keyboard"></div>
+      <div class="header-right">
+        <button id="btn-sustain" class="btn btn-toggle" aria-pressed="false" title="サステインペダル (Space)">
+          <span class="dot" aria-hidden="true"></span>
+          <span>サステイン</span>
+        </button>
+        <button id="btn-metro" class="btn btn-toggle" aria-pressed="false" title="メトロノーム">
+          <span id="metro-dot" class="dot" aria-hidden="true"></span>
+          <span id="metro-label">100</span>
+        </button>
+        <button id="btn-settings" class="btn btn-icon" aria-label="設定を開く" aria-expanded="false" aria-controls="settings-drawer" title="設定">
+          &#9881;
+        </button>
+      </div>
+    </header>
+
+    <!-- Info / Progress & Note Monitor Strip -->
+    <div class="info-strip">
+      <div class="monitor-box" aria-live="polite">
+        <span id="chord-badge" class="chord-badge hidden"></span>
+        <span id="notes-display" class="notes-display">鍵盤をタップして演奏</span>
+      </div>
+
+      <div class="status-box" aria-live="polite">
+        <span id="status" class="status-text"></span>
+        <div id="progress-wrap" class="progress-wrap hidden" aria-hidden="true">
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+          <span id="progress-time" class="progress-time">0:00 / 0:00</span>
+        </div>
+      </div>
     </div>
+
+    <!-- Range Navigation & Interactive Minimap -->
+    <nav class="range-bar" aria-label="音域ナビゲーション">
+      <button id="btn-oct-down" class="nav-btn" aria-label="1オクターブ下へ">&#9664; 低音</button>
+
+      <div class="minimap-wrap" id="minimap" role="slider" aria-label="鍵盤の表示位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35" tabindex="0">
+        <div class="minimap-keys" id="minimap-keys"></div>
+        <div class="minimap-viewport" id="minimap-viewport"></div>
+      </div>
+
+      <button id="btn-oct-up" class="nav-btn" aria-label="1オクターブ上へ">高音 &#9654;</button>
+
+      <div class="span-selector" role="group" aria-label="表示オクターブ数">
+        <button class="span-btn" data-span="2" aria-pressed="false">2 Oct</button>
+        <button class="span-btn active" data-span="3" aria-pressed="true">3 Oct</button>
+        <button class="span-btn" data-span="5" aria-pressed="false">全鍵</button>
+      </div>
+    </nav>
+
+    <!-- Main Keyboard Area -->
+    <main class="keyboard-area">
+      <div class="keyboard-scroll" id="keyboard-scroll">
+        <div class="keyboard-frame">
+          <div class="keyboard" id="keyboard" role="application" aria-label="ピアノ鍵盤"></div>
+        </div>
+      </div>
+    </main>
   </div>
-</div>
 
-<script>
-  // ---- NOTES ----
-  const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-  const BLACK_SEMIS = new Set([1, 3, 6, 8, 10]);
-  // Fractional left position within octave (in white-key-width units)
-  const BLACK_FRAC = { 1: 0.67, 3: 1.67, 6: 3.67, 8: 4.67, 10: 5.67 };
-  const WHITE_POS  = { 0: 0, 2: 1, 4: 2, 5: 3, 7: 4, 9: 5, 11: 6 };
-  const TOTAL_WHITE = 21; // 3 octaves * 7 white keys
-  const FRAME_PAD = 20;   // frame left+right padding combined (10px each)
+  <!-- Settings Drawer & Backdrop -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+  <aside id="settings-drawer" class="settings-drawer hidden" role="dialog" aria-modal="true" aria-label="設定パネル" aria-hidden="true">
+    <div class="drawer-header">
+      <h2>設定</h2>
+      <button id="btn-close-settings" class="btn btn-icon" aria-label="設定を閉じる">&#10005;</button>
+    </div>
 
-  // Key dimensions — computed once
-  const scrollW = window.innerWidth;
-  const WHITE_KEY_W = Math.max(40, Math.floor((scrollW - FRAME_PAD) / TOTAL_WHITE));
-  const BLACK_KEY_W = Math.round(WHITE_KEY_W * 0.61);
-  const WHITE_KEY_H = 150;
-  const BLACK_KEY_H = 96;
-  const KB_W = TOTAL_WHITE * WHITE_KEY_W;
+    <div class="drawer-body">
+      <section class="setting-group">
+        <h3>サウンド</h3>
+        <label class="setting-row">
+          <span>音量 <strong id="val-volume">80%</strong></span>
+          <input id="input-volume" type="range" min="0" max="100" value="80">
+        </label>
+        <label class="setting-row">
+          <span>リバーブ（響き） <strong id="val-reverb">25%</strong></span>
+          <input id="input-reverb" type="range" min="0" max="80" value="25">
+        </label>
+        <label class="setting-row toggle-row">
+          <span>タッチ位置で強弱（ベロシティ）</span>
+          <input id="input-velocity" type="checkbox" checked>
+        </label>
+      </section>
 
-  // Build note list (C3 to B5)
-  const notes = [];
-  const noteByMidi = new Map();
-  for (let oct = 3; oct <= 5; oct++) {
-    const off = (oct - 3) * 7;
-    for (let s = 0; s < 12; s++) {
-      const midi = (oct + 1) * 12 + s; // C3=48, C4=60, C5=72
-      const name = NOTE_NAMES[s] + oct;
-      const isBlack = BLACK_SEMIS.has(s);
-      const left = isBlack
-        ? Math.round((off + BLACK_FRAC[s]) * WHITE_KEY_W - BLACK_KEY_W / 2)
-        : (off + WHITE_POS[s]) * WHITE_KEY_W;
-      const freq = 440 * Math.pow(2, (midi - 69) / 12);
-      const note = { name, midi, isBlack, left, freq };
-      notes.push(note);
-      noteByMidi.set(midi, note);
-    }
-  }
+      <section class="setting-group">
+        <h3>表示</h3>
+        <div class="setting-row">
+          <span>鍵盤ラベル</span>
+          <div class="segmented" id="label-mode-group">
+            <button data-label-mode="en" class="seg-btn active">C4</button>
+            <button data-label-mode="doremi" class="seg-btn">ドレミ</button>
+            <button data-label-mode="c-only" class="seg-btn">Cのみ</button>
+            <button data-label-mode="none" class="seg-btn">なし</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>表示オクターブ幅</span>
+          <div class="segmented" id="drawer-span-group">
+            <button data-span="2" class="seg-btn span-btn">2 Oct</button>
+            <button data-span="3" class="seg-btn span-btn active">3 Oct</button>
+            <button data-span="5" class="seg-btn span-btn">全鍵</button>
+          </div>
+        </div>
+        <label class="setting-row toggle-row">
+          <span>PCキーボードガイドを表示</span>
+          <input id="input-pc-guide" type="checkbox">
+        </label>
+        <label class="setting-row toggle-row">
+          <span>ダークモード</span>
+          <input id="input-dark" type="checkbox">
+        </label>
+      </section>
 
-  // ---- DOM BUILD ----
-  const keyEls = new Map();
+      <section class="setting-group">
+        <h3>メトロノーム</h3>
+        <label class="setting-row">
+          <span>テンポ (BPM) <strong id="val-bpm">100</strong></span>
+          <input id="input-bpm" type="range" min="40" max="220" value="100">
+        </label>
+        <div class="setting-row">
+          <span>拍子</span>
+          <div class="segmented" id="beats-group">
+            <button data-beats="2" class="seg-btn">2拍</button>
+            <button data-beats="3" class="seg-btn">3拍</button>
+            <button data-beats="4" class="seg-btn active">4拍</button>
+            <button data-beats="6" class="seg-btn">6拍</button>
+          </div>
+        </div>
+      </section>
 
-  (function buildKeyboard() {
-    const kb = document.getElementById('keyboard');
-    kb.style.width  = KB_W + 'px';
-    kb.style.height = WHITE_KEY_H + 'px';
+      <section class="setting-group">
+        <h3>保存した録音（最大10件）</h3>
+        <div id="saved-recordings-list" class="recordings-list">
+          <p class="empty-hint">まだ保存された録音はありません。</p>
+        </div>
+      </section>
 
-    // White keys first (z-index 1), then black keys (z-index 2)
-    const sorted = [...notes].sort((a, b) => +a.isBlack - +b.isBlack);
-    for (const note of sorted) {
-      const el = document.createElement('div');
-      el.className = 'key ' + (note.isBlack ? 'black' : 'white');
-      el.style.left   = note.left + 'px';
-      el.style.width  = (note.isBlack ? BLACK_KEY_W : WHITE_KEY_W) + 'px';
-      el.style.height = (note.isBlack ? BLACK_KEY_H : WHITE_KEY_H) + 'px';
-      el.dataset.midi = note.midi;
-      const lbl = document.createElement('span');
-      lbl.className = 'key-label';
-      lbl.textContent = note.name;
-      el.appendChild(lbl);
-      kb.appendChild(el);
-      keyEls.set(note.midi, el);
-    }
-  })();
+      <section class="setting-group shortcut-help">
+        <h3>PCキーボード操作</h3>
+        <p>下段: <code>Z S X D C V G B H N J M</code></p>
+        <p>上段: <code>Q 2 W 3 E R 5 T 6 Y 7 U I 9 O 0 P</code></p>
+        <p>サステイン: <code>Space</code> / オクターブ移動: <code>[</code> <code>]</code></p>
+      </section>
+    </div>
+  </aside>
 
-  // ---- AUDIO ----
-  let audioCtx = null;
-  const active = new Map(); // midi → { o1, o2, g }
+  <!-- Toast (for Undo clear / notifications) -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toast-msg"></span>
+    <button id="toast-action" class="toast-action hidden">元に戻す</button>
+  </div>
 
-  function getCtx() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    return audioCtx;
-  }
-
-  function noteOn(midi) {
-    if (active.has(midi)) return;
-    const c = getCtx();
-    const note = noteByMidi.get(midi);
-    if (!note) return;
-
-    const o1 = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain();
-    o1.type = o2.type = 'triangle';
-    o1.frequency.value = note.freq;
-    o2.frequency.value = note.freq * 1.003; // slight detune for warmth
-    o1.connect(g); o2.connect(g); g.connect(c.destination);
-
-    const now = c.currentTime;
-    g.gain.setValueAtTime(0, now);
-    g.gain.linearRampToValueAtTime(0.38, now + 0.008); // attack
-    g.gain.exponentialRampToValueAtTime(0.20, now + 0.3); // decay to sustain
-    o1.start(now); o2.start(now);
-
-    active.set(midi, { o1, o2, g });
-    keyEls.get(midi)?.classList.add('active');
-
-    if (rec.on) rec.events.push({ t: c.currentTime - rec.t0, type: 'on', midi });
-  }
-
-  function noteOff(midi) {
-    const node = active.get(midi);
-    if (!node) return;
-    const c = getCtx();
-    const { o1, o2, g } = node;
-    const now = c.currentTime;
-    const rel = 0.5;
-    g.gain.cancelScheduledValues(now);
-    g.gain.setValueAtTime(g.gain.value, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + rel); // release
-    o1.stop(now + rel); o2.stop(now + rel);
-    active.delete(midi);
-    keyEls.get(midi)?.classList.remove('active');
-
-    if (rec.on) rec.events.push({ t: c.currentTime - rec.t0, type: 'off', midi });
-  }
-
-  function allOff() { [...active.keys()].forEach(noteOff); }
-
-  // ---- RECORDING / PLAYBACK ----
-  const rec = { on: false, t0: 0, events: [], saved: [] };
-  let appState = 'idle'; // 'idle' | 'recording' | 'playing'
-  let timerInt = null;
-  let pbTos = [];
-
-  function startRec() {
-    allOff();
-    const c = getCtx();
-    rec.on = true; rec.t0 = c.currentTime; rec.events = [];
-    appState = 'recording';
-    let s = 0;
-    setStatus('● 録音中  0:00', 'rec');
-    timerInt = setInterval(() => {
-      s++;
-      setStatus('● 録音中  ' + Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'), 'rec');
-    }, 1000);
-    syncButtons();
-  }
-
-  function stopRec() {
-    allOff();
-    rec.on = false;
-    rec.saved = rec.events.slice();
-    clearInterval(timerInt);
-    appState = 'idle';
-    setStatus(rec.saved.length ? '録音完了' : '', '');
-    syncButtons();
-  }
-
-  function startPlay() {
-    if (!rec.saved.length) return;
-    allOff();
-    appState = 'playing';
-    setStatus('▶ 再生中...', 'play');
-    syncButtons();
-    pbTos = [];
-    rec.saved.forEach(ev => {
-      pbTos.push(setTimeout(() => {
-        ev.type === 'on' ? noteOn(ev.midi) : noteOff(ev.midi);
-      }, ev.t * 1000));
-    });
-    const last = rec.saved[rec.saved.length - 1];
-    pbTos.push(setTimeout(() => {
-      allOff(); appState = 'idle'; pbTos = [];
-      setStatus('録音完了', ''); syncButtons();
-    }, ((last ? last.t : 0) + 1.3) * 1000));
-  }
-
-  function stopPlay() {
-    pbTos.forEach(clearTimeout); pbTos = [];
-    allOff(); appState = 'idle';
-    setStatus('録音完了', ''); syncButtons();
-  }
-
-  function clearRec() {
-    rec.saved = []; rec.events = []; appState = 'idle';
-    setStatus('', ''); syncButtons();
-  }
-
-  // ---- UI ----
-  function setStatus(text, cls) {
-    const el = document.getElementById('status');
-    el.textContent = text; el.className = cls || '';
-  }
-
-  function syncButtons() {
-    const bR = document.getElementById('btn-record');
-    const bS = document.getElementById('btn-stop');
-    const bP = document.getElementById('btn-play');
-    const bC = document.getElementById('btn-clear');
-    const has = rec.saved.length > 0;
-    bR.disabled = appState !== 'idle';
-    bR.classList.toggle('recording', appState === 'recording');
-    bS.disabled = appState === 'idle';
-    bP.disabled = appState !== 'idle' || !has;
-    bC.disabled = appState !== 'idle' || !has;
-  }
-
-  document.getElementById('btn-record').addEventListener('click', () => { if (appState==='idle') startRec(); });
-  document.getElementById('btn-stop').addEventListener('click',   () => {
-    if (appState==='recording') stopRec();
-    else if (appState==='playing') stopPlay();
-  });
-  document.getElementById('btn-play').addEventListener('click',   () => { if (appState==='idle') startPlay(); });
-  document.getElementById('btn-clear').addEventListener('click',  () => { if (appState==='idle') clearRec(); });
-
-  const scrollEl = document.getElementById('keyboard-scroll');
-
-  // ---- INPUT ----
-  const touchMap = new Map(); // touchId → midi
-
-  function midiAt(x, y) {
-    const els = document.elementsFromPoint(x, y);
-    for (const el of els) {
-      if (el.dataset && el.dataset.midi) return +el.dataset.midi;
-    }
-    return null;
-  }
-
-  const kb = document.getElementById('keyboard');
-
-  kb.addEventListener('touchstart', e => {
-    e.preventDefault();
-    for (const t of e.changedTouches) {
-      const m = midiAt(t.clientX, t.clientY);
-      if (m != null) { touchMap.set(t.identifier, m); noteOn(m); }
-    }
-  }, { passive: false });
-
-  kb.addEventListener('touchmove', e => {
-    e.preventDefault();
-    for (const t of e.changedTouches) {
-      const newM = midiAt(t.clientX, t.clientY);
-      const oldM = touchMap.get(t.identifier);
-      if (newM !== oldM) {
-        if (oldM !== undefined) noteOff(oldM);
-        if (newM != null) { touchMap.set(t.identifier, newM); noteOn(newM); }
-        else touchMap.delete(t.identifier);
-      }
-    }
-  }, { passive: false });
-
-  function onTouchEnd(e) {
-    e.preventDefault();
-    for (const t of e.changedTouches) {
-      const m = touchMap.get(t.identifier);
-      if (m !== undefined) { noteOff(m); touchMap.delete(t.identifier); }
-    }
-  }
-  kb.addEventListener('touchend',   onTouchEnd, { passive: false });
-  kb.addEventListener('touchcancel', onTouchEnd, { passive: false });
-
-  // Mouse support (for PC testing)
-  let mouseM = null;
-  kb.addEventListener('mousedown', e => {
-    const el = e.target.closest('[data-midi]');
-    if (!el) return;
-    mouseM = +el.dataset.midi; noteOn(mouseM);
-  });
-  kb.addEventListener('mousemove', e => {
-    if (mouseM == null) return;
-    const el = e.target.closest('[data-midi]');
-    if (!el) return;
-    const m = +el.dataset.midi;
-    if (m !== mouseM) { noteOff(mouseM); mouseM = m; noteOn(m); }
-  });
-  window.addEventListener('mouseup', () => {
-    if (mouseM != null) { noteOff(mouseM); mouseM = null; }
-  });
-
-  // ---- INIT ----
-  syncButtons();
-
-  // Scroll to show C3–C5 range (start at C3)
-  requestAnimationFrame(() => {
-    const c4 = noteByMidi.get(60); // C4 = MIDI 60
-    if (c4) scrollEl.scrollLeft = Math.max(0, c4.left - scrollEl.clientWidth / 2);
-  });
-</script>
+  <script src="music-theory.js"></script>
+  <script src="audio-engine.js"></script>
+  <script src="piano-app.js"></script>
 </body>
 </html>
