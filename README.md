@@ -2,6 +2,8 @@
 
 ブラウザで動作する高機能・外部依存ゼロの Web ピアノアプリです。iPad のマルチタッチ演奏に最適化されており、PC ブラウザでもキーボード・マウスで快適に演奏できます。
 
+**デモ / 今すぐ演奏する（GitHub Pages）**: https://kikansha-tomasu.github.io/Piano_Simulator/
+
 ## 主な機能
 
 - **広い音域と快適なナビゲーション**: C2〜C7（61鍵・5オクターブ）対応。オクターブ移動ボタン、インタラクティブ・ミニマップ、表示オクターブ幅切替（`2 Oct` / `3 Oct` / `全鍵`）で瞬時に音域移動が可能
@@ -39,11 +41,13 @@
 
 3. 停止するには、サーバーウィンドウを閉じるか `Ctrl+C` を押す
 
-### GitHub Pages 経由（サーバー不要）
+### GitHub Pages 経由（サーバー不要・おすすめ）
 
-このリポジトリをフォークまたはご自身の GitHub にプッシュした上で、
-リポジトリの **Settings → Pages → Branch: main** を有効化すると、
-iPad の Safari から URL でそのまま演奏できます。
+以下の URL にアクセスするだけで、サーバー起動なしで iPad の Safari や PC ブラウザからすぐに演奏できます。
+
+- **公開 URL**: https://kikansha-tomasu.github.io/Piano_Simulator/
+
+> ※ ご自身のリポジトリにフォークして公開する場合は、**Settings → Pages → Branch: `main` / `/ (root)`** を有効化してください。
 
 ## 操作方法
 
